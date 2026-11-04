@@ -10,3 +10,10 @@ config AMS_AS5600
 	select I2C
 	help
 	  Enable driver for AS5600 Angular position sensor.
+config AS5600_STRICT_MAGNET_CHECK
+    bool "Reject measurements when magnetic field is out of range"
+    default y
+    depends on AMS_AS5600
+    help
+      Return -ENODATA when the AS5600 reports a magnetic field
+      outside the recommended operating range.

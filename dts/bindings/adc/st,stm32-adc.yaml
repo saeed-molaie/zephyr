@@ -191,5 +191,25 @@ child-binding:
     "#io-channel-cells":
       const: 1
 
+    "#address-cells":
+      const: 1
+
+    "#size-cells":
+      const: 0
+
+    st,inj-trigger:
+      type: string
+      default: "software"
+      enum:
+      - "software"
+      - "tim1-trgo"
+      description: |
+        Trigger source for injected conversions.
+        - "software": Software triggered injected conversion.
+        - "tim1-trgo": ADC group injected conversion trigger from external peripheral: TIM1 TRGO. 
+
   io-channel-cells:
     - input
+
+
+

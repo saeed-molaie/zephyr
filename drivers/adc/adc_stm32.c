@@ -258,6 +258,12 @@ static const uint32_t table_seq_len[] = {
 #define STM32_REG_SEQ_PRIORITY	0U
 #define STM32_INJ_SEQ_PRIORITY	1U
 
+enum stm32_adc_inj_trigger
+{
+	STM32_INJ_TRIGGER_SOFTWARE,
+	STM32_INJ_TRIGGER_TIM1_TRGO,
+};
+
 /* Max number of injected channels  */
 #define STM32_NB_INJECTED_CHANNELS	4
 
@@ -379,6 +385,7 @@ struct adc_sub_stm32_cfg {
 	const uint16_t *vrefint_cal_ptr;
 #endif
 #endif
+	enum stm32_adc_inj_trigger inj_trigger_src;
 };
 
 static const struct adc_stm32_cfg *adc_stm32_get_parent_cfg(const struct adc_sub_stm32_cfg *config)
@@ -2497,7 +2504,18 @@ static int adc_sub_stm32_init(const struct device *dev)
 	adc_context_unlock_unconditionally(&data->ctx);
 
 #ifdef CONFIG_ADC_STM32_INJECTED_CHANNELS
-	LL_ADC_INJ_SetTriggerSource(adc, LL_ADC_INJ_TRIG_SOFTWARE);
+	switch(config->inj_trigger_src){
+		case STM32_INJ_TRIGGER_SOFTWARE:
+			LL_ADC_INJ_SetTriggerSource(adc, LL_ADC_INJ_TRIG_SOFTWARE);
+			break;
+		case STM32_INJ_TRIGGER_TIM1_TRGO:
+			LL_ADC_INJ_SetTriggerSource(adc, LL_ADC_INJ_TRIG_EXT_TIM1_TRGO);
+			LL_ADC_INJ_SetTriggerEdge(adc, LL_ADC_INJ_TRIG_EXT_RISING);
+			break;
+		default:
+			return -EINVAL;
+			break;
+	}
 	adc_context_unlock_unconditionally(&data->inj_ctx);
 #endif /* CONFIG_ADC_STM32_INJECTED_CHANNELS */
 
@@ -2939,6 +2957,7 @@ DT_INST_FOREACH_STATUS_OKAY(ADC_STM32_DT_INST_GENERATE_ISR)
 	ADC_SUB_STM32_DT_CLOCK_INIT(node_id);							\
 												\
 	static const struct adc_sub_stm32_cfg adc_sub_stm32_cfg_##node_id = {			\
+		.inj_trigger_src = CONCAT(STM32_INJ_TRIGGER_, DT_STRING_UPPER_TOKEN(node_id, st_inj_trigger)),	\
 		.base = (ADC_TypeDef *)DT_REG_ADDR(node_id),					\
 		.parent = DEVICE_DT_GET(DT_PARENT(node_id)),					\
 		ADC_SUB_STM32_DT_IRQ_FUNC(node_id),						\

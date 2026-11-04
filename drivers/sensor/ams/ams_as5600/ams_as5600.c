@@ -63,12 +63,16 @@ static int as5600_fetch(const struct device *dev, enum sensor_channel chan)
 	/* Check if the magnet is too strong or too weak */
 	if (status & BIT(AS5600_STATUS_MH_BIT)) {
 		LOG_WRN("Magnet too strong.");
+#if CONFIG_AS5600_STRICT_MAGNET_CHECK
 		return -ENODATA;
+#endif
 	}
 
 	if (status & BIT(AS5600_STATUS_ML_BIT)) {
 		LOG_WRN("Magnet too weak.");
+#if CONFIG_AS5600_STRICT_MAGNET_CHECK
 		return -ENODATA;
+#endif
 	}
 
 	uint8_t buffer[2] = {0, 0};

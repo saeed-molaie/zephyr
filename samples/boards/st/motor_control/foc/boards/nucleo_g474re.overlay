@@ -1,0 +1,182 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Copyright (c) 2022 Linaro
+ */
+
+#include <zephyr/dt-bindings/timer/stm32-timer.h>
+
+/ {
+	inverter_ctrl {
+		compatible = "gpio-leds";
+
+		inverter_enable1: en1{
+			gpios = <&gpioc 10 GPIO_ACTIVE_HIGH>;
+		};
+
+		inverter_enable2: en2 {
+			gpios = <&gpioc 11 GPIO_ACTIVE_HIGH>;
+		};
+
+		inverter_enable3: en3 {
+			gpios = <&gpioc 12 GPIO_ACTIVE_HIGH>;
+		};
+
+		inverter_enable_pwr: pwr {
+            gpios = <&gpioa 6 GPIO_ACTIVE_HIGH>;
+        };
+
+	};
+};
+
+&leds{
+    status = "okay";
+};
+
+&adc1 {
+	pinctrl-0 = <&adc1_in1_pa0 &adc1_in7_pc1 &adc1_in2_pa1 &adc1_in8_pc2>; /* phase u and v. Then  bus voltage and temperature */
+	pinctrl-names = "default";
+	status = "okay";
+
+	st,inj-trigger = "tim1-trgo";
+
+	adc1_ch1: channel@1
+	{
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL"; /*From VREF+ pin, not the internal bandgap channel */
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+		zephyr,resolution = <12>;
+	};
+
+	adc1_ch2: channel@2
+	{
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL"; /*From VREF+ pin, not the internal bandgap channel */
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 48)>;
+		zephyr,resolution = <12>;
+	};
+
+	adc1_ch7: channel@7
+	{
+		reg = <7>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL"; /*From VREF+ pin, not the internal bandgap channel */
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+		zephyr,resolution = <12>;
+	};
+
+	adc1_ch8: channel@8
+	{
+		reg = <8>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL"; /*From VREF+ pin, not the internal bandgap channel */
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 48)>;
+		zephyr,resolution = <12>;
+	};
+	
+};
+
+&adc2{
+	
+	pinctrl-0 = <&adc2_in6_pc0>; /* phase w*/
+	pinctrl-names = "default";
+	status = "disabled";  // We can skip measuring Iw and instead calculate IW = -(IU + IV)
+
+	adc2_ch6: channel@6
+	{
+		reg = <6>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL"; /*From VREF+ pin, not the internal bandgap channel */
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+		zephyr,resolution = <12>;
+	};
+};
+
+
+&dma1 {
+    status = "okay";
+};
+
+&dmamux1 {
+	status = "okay";
+};
+
+&usart1 {
+    status = "disabled";
+};
+
+&spi3 {
+    status = "okay";
+
+    as5048@0 {
+        compatible = "ams,as5048";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+    };
+};
+
+&timers1 {
+    st,prescaler = <0>;
+    status = "okay";
+    clocks = <&rcc STM32_CLOCK(APB2, 11)>, <&rcc STM32_SRC_TIMPCLK2 NO_SEL>;
+
+    st,countermode = <STM32_TIM_COUNTERMODE_CENTER_DOWN>;
+
+    tim1_pwm: pwm {
+        status = "okay";
+        pinctrl-0 = <&tim1_ch1_pa8 &tim1_ch2_pa9 &tim1_ch3_pa10 &tim1_bkin_pa6>; // PA8 (IN1): phaseU, PA9 (IN2): phaseV, PA10 (IN3): phaseW
+        pinctrl-names = "default";
+    };
+
+};
+
+&clk_hse{
+    status = "okay";
+};
+
+&clk_hsi{
+    status = "disabled";
+};
+
+&clk_hsi48{
+    status = "disabled";
+};
+
+&clk_lse{
+    status = "disabled";
+};
+
+&clk_lsi{
+    status = "disabled";
+};
+
+&pll{
+    status = "okay";
+    div-m = <6>;
+    mul-n = <85>;
+    div-p = <8>;
+    div-r = <2>;
+    clocks = <&clk_hse>;
+};
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(170)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <1>;
+	apb2-prescaler = <1>;
+};
+
+&i2c1 {
+	pinctrl-0 = <&i2c1_scl_pb8 &i2c1_sda_pb9>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	encoder_as5600: as5600@36 {
+		compatible = "ams,as5600";
+		reg = <0x36>;
+	};
+
+};
