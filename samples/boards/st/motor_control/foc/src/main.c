@@ -3,24 +3,13 @@
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 
-#include "mc_drivers/adc_mc_sensing.h"
-#include "mc_drivers/timer_mc_PWM.h"
-#include "mc_drivers/gpio_mc_inverterCtrl.h"
-#include "mc_drivers/i2c_mc_encoder.h"
-
-#include <zephyr/drivers/sensor.h>
+#include "mc_drivers/foc.h"
 
 int main(void)
 {
     int ret = 0;
-    struct three_phase_pwm_param test_pwm = {0};
     struct adc_param adc_config_param = {0};
-    float vbus = 0, vtemp = 0;
-    struct motor_3phase_current_measured iuvw = {0};
-    struct inverter_vbus_temp_measured vBusTemp = {0};
-
-    struct sensor_value angle_in_degrees = {0};
-
+   
     const struct device* adc1 = DEVICE_DT_GET(DT_NODELABEL(adc1));
     if(!device_is_ready(adc1))
     {
@@ -54,19 +43,26 @@ int main(void)
         return -1;
      }
 
-#if 1 // Testing
+#if 1 // NOT testing
 
-#if 1
-    ret = sensor_sample_fetch(i2c_encoder);
-    if (ret < 0) {
-        printk("sample fetch failed: %d\n", ret);
-        return ret;
-    }
-        
-    if(sensor_channel_get(i2c_encoder, SENSOR_CHAN_ROTATION, &angle_in_degrees) < 0)
+    ret = foc_algorithm_loop(tim1, i2c_encoder, adc1, &adc_config_param);
+    if(ret < 0)
     {
+        printk("FOC loop failed.\n");
         return -1;
     }
+#else 
+
+#if 1
+    struct rotor_position_angle rotor_angles = {0};
+    struct three_phase_pwm_param test_pwm = {0};
+    
+    float vbus = 0, vtemp = 0;
+    struct motor_3phase_current_measured iuvw = {0};
+    struct inverter_vbus_temp_measured vBusTemp = {0};
+
+    get_rotor_angles(i2c_encoder, &rotor_angles);
+
 #else
     read_as5600_encoder(i2c_bus);
 #endif
@@ -80,12 +76,12 @@ int main(void)
     get_motor_3phase_current(adc1, &adc_config_param, &iuvw);
 #endif
 
-    test_pwm.periodCh1PhaseU = CALIBRATION_PWM_PERIOD;
-    test_pwm.periodCh2PhaseV = CALIBRATION_PWM_PERIOD;
-    test_pwm.periodCh3PhaseW = CALIBRATION_PWM_PERIOD;
-    test_pwm.pulseCh1PhaseU = CALIBRATION_PWM_DUTY;
-    test_pwm.pulseCh2PhaseV = CALIBRATION_PWM_DUTY;
-    test_pwm.pulseCh3PhaseW = CALIBRATION_PWM_DUTY;
+    test_pwm.periodCh1PhaseU_ns = CALIBRATION_PWM_PERIOD;
+    test_pwm.periodCh2PhaseV_ns = CALIBRATION_PWM_PERIOD;
+    test_pwm.periodCh3PhaseW_ns = CALIBRATION_PWM_PERIOD;
+    test_pwm.pulseCh1PhaseU_ns = CALIBRATION_PWM_DUTY;
+    test_pwm.pulseCh2PhaseV_ns = CALIBRATION_PWM_DUTY;
+    test_pwm.pulseCh3PhaseW_ns = CALIBRATION_PWM_DUTY;
     
     ret = three_phase_motor_pwm_set(tim1, &test_pwm, true);
     if(ret < 0)

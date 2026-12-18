@@ -9,4 +9,5 @@ target_sources(app PRIVATE
                 src/mc_drivers/gpio_mc_inverterCtrl.c
                 src/mc_drivers/adc_mc_sensing.c
                 src/mc_drivers/i2c_mc_encoder.c
-                src/mc_drivers/foc.c)
+                src/mc_drivers/foc.c
+                src/mc_drivers/math_mc_accelerator_abstraction.c)

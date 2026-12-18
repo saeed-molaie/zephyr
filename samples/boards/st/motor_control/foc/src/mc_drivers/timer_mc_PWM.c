@@ -7,19 +7,19 @@ int32_t three_phase_motor_pwm_set(const struct device* dev, const struct three_p
 
     config_mc_inverter(inverter_enable);
 
-    ret = pwm_set(dev, 1, pwm->periodCh1PhaseU, pwm->pulseCh1PhaseU, PWM_POLARITY_NORMAL);
+    ret = pwm_set(dev, 1, pwm->periodCh1PhaseU_ns, pwm->pulseCh1PhaseU_ns, PWM_POLARITY_NORMAL);
     if(ret < 0)
     {
         return -1;
     }
     
-    ret = pwm_set(dev, 2, pwm->periodCh2PhaseV, pwm->pulseCh2PhaseV, PWM_POLARITY_NORMAL);
+    ret = pwm_set(dev, 2, pwm->periodCh2PhaseV_ns, pwm->pulseCh2PhaseV_ns, PWM_POLARITY_NORMAL);
     if(ret < 0)
     {
         return -1;
     }
     
-    ret = pwm_set(dev, 3, pwm->periodCh3PhaseW, pwm->pulseCh3PhaseW, PWM_POLARITY_NORMAL);
+    ret = pwm_set(dev, 3, pwm->periodCh3PhaseW_ns, pwm->pulseCh3PhaseW_ns, PWM_POLARITY_NORMAL);
     if(ret < 0)
     {
         return -1;

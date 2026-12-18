@@ -53,19 +53,19 @@ struct inverter_vbus_temp_measured
     float temp_celsius;
 };
 
-int32_t config_mc_sensing(const struct device* adc1, const struct device* tim1, struct adc_param* param);
+int8_t config_mc_sensing(const struct device* adc1, const struct device* tim1, struct adc_param* param);
 
-int32_t calibrate_adc_phase_current_startup(const struct device* adc1, 
+int8_t calibrate_adc_phase_current_startup(const struct device* adc1, 
                                         const struct device* tim1,
                                         struct adc_sequence* adc1_inj_seq,
                                         uint16_t* adc1_buffer_inj,  
                                         struct adc_current_meas_offset* adc_offset);
 
-int32_t get_motor_3phase_current(const struct device* adc1, 
+int8_t get_motor_3phase_current(const struct device* adc1, 
                              struct adc_param* adc_config_param, 
                              struct motor_3phase_current_measured* iuvw);
 
-int32_t get_inverter_vbus_and_temp(const struct device* adc1,
+int8_t get_inverter_vbus_and_temp(const struct device* adc1,
                                struct adc_param* adc_config_param,  
                                struct inverter_vbus_temp_measured* vBusTemp);
 

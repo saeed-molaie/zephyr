@@ -2,19 +2,19 @@
 #include "timer_mc_pwm.h"
 #include "gpio_mc_inverterCtrl.h"
 
-int32_t calibrate_adc_phase_current_startup(const struct device* adc1, 
+int8_t calibrate_adc_phase_current_startup(const struct device* adc1, 
                                         const struct device* tim1,
                                         struct adc_sequence* adc1_inj_seq,
                                         uint16_t* adc1_buffer_inj,  
                                         struct adc_current_meas_offset* adc_offset)
 {
     struct three_phase_pwm_param pwm_for_curr_measure_calib;
-    pwm_for_curr_measure_calib.periodCh1PhaseU = CALIBRATION_PWM_PERIOD;
-    pwm_for_curr_measure_calib.periodCh2PhaseV = CALIBRATION_PWM_PERIOD;
-    pwm_for_curr_measure_calib.periodCh3PhaseW = CALIBRATION_PWM_PERIOD;
-    pwm_for_curr_measure_calib.pulseCh1PhaseU = CALIBRATION_PWM_DUTY;
-    pwm_for_curr_measure_calib.pulseCh2PhaseV = CALIBRATION_PWM_DUTY;
-    pwm_for_curr_measure_calib.pulseCh3PhaseW = CALIBRATION_PWM_DUTY;
+    pwm_for_curr_measure_calib.periodCh1PhaseU_ns = CALIBRATION_PWM_PERIOD;
+    pwm_for_curr_measure_calib.periodCh2PhaseV_ns = CALIBRATION_PWM_PERIOD;
+    pwm_for_curr_measure_calib.periodCh3PhaseW_ns = CALIBRATION_PWM_PERIOD;
+    pwm_for_curr_measure_calib.pulseCh1PhaseU_ns = CALIBRATION_PWM_DUTY;
+    pwm_for_curr_measure_calib.pulseCh2PhaseV_ns = CALIBRATION_PWM_DUTY;
+    pwm_for_curr_measure_calib.pulseCh3PhaseW_ns = CALIBRATION_PWM_DUTY;
 
     if(three_phase_motor_pwm_set(tim1, &pwm_for_curr_measure_calib, false) < 0)
     {
@@ -31,8 +31,10 @@ int32_t calibrate_adc_phase_current_startup(const struct device* adc1,
     return 0;
 }
 
-int32_t config_mc_sensing(const struct device* adc1, const struct device* tim1, struct adc_param* param)
+int8_t config_mc_sensing(const struct device* adc1, const struct device* tim1, struct adc_param* param)
 {
+    struct adc_sequence_options adc_ops;
+    
     param->adc1_ch1_cfg = (struct adc_channel_cfg)ADC_CHANNEL_CFG_DT(DT_NODELABEL(adc1_ch1));
     param->adc1_ch2_cfg = (struct adc_channel_cfg)ADC_CHANNEL_CFG_DT(DT_NODELABEL(adc1_ch2));
     param->adc1_ch7_cfg = (struct adc_channel_cfg)ADC_CHANNEL_CFG_DT(DT_NODELABEL(adc1_ch7));
@@ -71,7 +73,7 @@ int32_t config_mc_sensing(const struct device* adc1, const struct device* tim1, 
     return 0;
 }
 
-int32_t get_motor_3phase_current(const struct device* adc1, 
+int8_t get_motor_3phase_current(const struct device* adc1, 
                              struct adc_param* adc_config_param, 
                              struct motor_3phase_current_measured* iuvw)
 {
@@ -93,7 +95,7 @@ int32_t get_motor_3phase_current(const struct device* adc1,
     return 0;
 }
 
-int32_t get_inverter_vbus_and_temp(const struct device* adc1,
+int8_t get_inverter_vbus_and_temp(const struct device* adc1,
                                struct adc_param* adc_config_param,  
                                struct inverter_vbus_temp_measured* vBusTemp)
 {

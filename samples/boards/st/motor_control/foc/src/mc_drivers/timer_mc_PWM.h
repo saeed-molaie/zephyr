@@ -9,14 +9,14 @@
 
 struct three_phase_pwm_param
 {
-    float periodCh1PhaseU;
-    float periodCh2PhaseV;
-    float periodCh3PhaseW;
-    float periodCh4_ADCTrigger;
-    float pulseCh1PhaseU;
-    float pulseCh2PhaseV; 
-    float pulseCh3PhaseW;
-    float pulseCh4_ADCTrigger;
+    uint32_t periodCh1PhaseU_ns;
+    uint32_t periodCh2PhaseV_ns;
+    uint32_t periodCh3PhaseW_ns;
+    uint32_t periodCh4_ADCTrigger_ns;
+    uint32_t pulseCh1PhaseU_ns;
+    uint32_t pulseCh2PhaseV_ns; 
+    uint32_t pulseCh3PhaseW_ns;
+    uint32_t pulseCh4_ADCTrigger_ns;
 };
 
 int32_t config_mc_pwm_timer1_stm32_LL(const struct device *tim1);
